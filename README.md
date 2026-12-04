@@ -1,2 +1,2 @@
 # UniConnect
-Plateforme de gestion scolaire intelligente.
+Prototype web installable (PWA). Cette version présente l'interface et les modules. Elle ne contient pas encore de comptes réels, base de données, messagerie ni permissions multi-établissements. Ne pas saisir de données personnelles réelles. Publication via GitHub Pages (branche main, dossier /root).
