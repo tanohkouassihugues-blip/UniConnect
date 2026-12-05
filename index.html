@@ -1,1 +1,167 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b75"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><title>UniConnect</title><style>:root{font-family:system-ui;color:#172033;background:#f4f6fb}body{margin:0}header{background:#173b75;color:white;padding:24px}main{max-width:720px;margin:20px auto;padding:0 15px}.card{background:white;border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 3px 15px #0001}.muted{color:#667085}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#edf2ff;padding:15px;border-radius:10px;color:#173b75;font-weight:bold}label{display:block;margin-top:12px}input,select,button{box-sizing:border-box;width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px;font:inherit}button{background:#173b75;color:white;margin-top:14px;border:0}@media(max-width:450px){.grid{grid-template-columns:1fr}}</style></head><body><header><h1>UniConnect</h1><p>La vie de ton établissement, mieux organisée.</p></header><main><section class="card"><h2>Bienvenue sur UniConnect</h2><p>Plateforme de communication et de gestion scolaire pour collèges, lycées, universités et grandes écoles.</p><p><b>Prototype de démonstration.</b> Les comptes et les données ne sont pas encore connectés à un serveur.</p></section><section class="card"><h2>Les espaces UniConnect</h2><div class="grid"><div class="tile">📢 Annonces</div><div class="tile">📅 Calendrier</div><div class="tile">📁 Documents</div><div class="tile">🧑‍🏫 Équipe éducative</div><div class="tile">🎓 Élèves et étudiants</div><div class="tile">✅ Missions</div></div></section><section class="card"><h2>Créer l'espace de mon établissement</h2><form id="f"><label>Nom de l'établissement</label><input id="s" required placeholder="Nom de l'établissement"><label>Type</label><select><option>Collège</option><option>Lycée</option><option>Université</option><option>Grande école</option></select><label>E-mail de contact</label><input type="email" required placeholder="contact@exemple.ci"><button>Préparer ma demande</button></form><p id="m" class="muted"></p></section></main><script>f.onsubmit=e=>{e.preventDefault();m.textContent='Demande préparée pour '+s.value+'. La création réelle sera activée après connexion à la base de données.'};if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'))</script></body></html>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniConnect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fb;color:#18243c}
+header{background:#173d78;color:white;padding:28px 20px}
+header h1{font-size:30px;margin:0 0 8px}
+header p{margin:0;color:#dce8ff}
+main{max-width:850px;margin:auto;padding:18px}
+.card{background:white;padding:20px;border-radius:17px;margin-bottom:17px;box-shadow:0 3px 14px #18243c0d}
+h2{font-size:21px;margin-top:0}
+h3{margin-bottom:8px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{padding:18px 10px;border:0;border-radius:13px;background:#eaf0ff;color:#173d78;font-size:16px;font-weight:bold;text-align:left}
+button{cursor:pointer}
+.menu button:active{background:#cbdcff}
+.section{display:none}
+.section.active{display:block}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccd4e2;border-radius:9px;font-size:15px}
+.action{background:#17458a;color:white;border:0;padding:13px 17px;border-radius:9px;font-weight:bold;margin-top:8px}
+.back{background:#eaf0ff;color:#17458a;border:0;padding:10px 14px;border-radius:9px;margin-bottom:15px}
+.item{padding:13px;border-left:4px solid #2455a0;background:#f4f6fc;border-radius:8px;margin:10px 0}
+.small{font-size:13px;color:#68758a}
+footer{text-align:center;padding:25px;color:#77839a;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>UniConnect</h1>
+<p>La vie de ton établissement, mieux organisée.</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Bienvenue sur UniConnect</h2>
+<p>Votre plateforme de communication et de gestion scolaire.</p>
+<p class="small">Espace de démonstration – version prototype.</p>
+</div>
+
+<div id="home" class="card">
+<h2>Les espaces UniConnect</h2>
+<div class="menu">
+<button onclick="openSection('annonces')">📢 Annonces</button>
+<button onclick="openSection('calendrier')">📅 Calendrier</button>
+<button onclick="openSection('documents')">📁 Documents</button>
+<button onclick="openSection('equipe')">👩‍🏫 Équipe éducative</button>
+<button onclick="openSection('eleves')">🎓 Élèves et étudiants</button>
+<button onclick="openSection('apropos')">ℹ️ À propos</button>
+</div>
+</div>
+
+<section id="annonces" class="card section">
+<button class="back" onclick="goHome()">← Retour</button>
+<h2>📢 Annonces</h2>
+<p>Publiez les informations importantes de votre établissement.</p>
+<input id="annonceTitre" placeholder="Titre de l'annonce">
+<textarea id="annonceTexte" placeholder="Écrire votre annonce..."></textarea>
+<button class="action" onclick="addAnnonce()">Publier l'annonce</button>
+<div id="annonceListe"></div>
+</section>
+
+<section id="calendrier" class="card section">
+<button class="back" onclick="goHome()">← Retour</button>
+<h2>📅 Calendrier scolaire</h2>
+<input id="eventTitre" placeholder="Nom de l'événement">
+<input id="eventDate" type="date">
+<button class="action" onclick="addEvent()">Ajouter au calendrier</button>
+<div id="eventListe"></div>
+</section>
+
+<section id="documents" class="card section">
+<button class="back" onclick="goHome()">← Retour</button>
+<h2>📁 Documents</h2>
+<p>Consultez et organisez les documents scolaires.</p>
+<div class="item">📘 Règlement intérieur</div>
+<div class="item">📗 Documents administratifs</div>
+<div class="item">📙 Supports pédagogiques</div>
+<p class="small">Le stockage et le partage des vrais fichiers seront ajoutés avec le serveur.</p>
+</section>
+
+<section id="equipe" class="card section">
+<button class="back" onclick="goHome()">← Retour</button>
+<h2>👩‍🏫 Équipe éducative</h2>
+<input id="profNom" placeholder="Nom de l'enseignant">
+<input id="profRole" placeholder="Fonction ou matière">
+<button class="action" onclick="addPerson('profNom','profRole','profListe')">Ajouter</button>
+<div id="profListe"></div>
+</section>
+
+<section id="eleves" class="card section">
+<button class="back" onclick="goHome()">← Retour</button>
+<h2>🎓 Élèves et étudiants</h2>
+<input id="eleveNom" placeholder="Nom de l'élève">
+<input id="eleveClasse" placeholder="Classe ou niveau">
+<button class="action" onclick="addPerson('eleveNom','eleveClasse','eleveListe')">Ajouter</button>
+<div id="eleveListe"></div>
+</section>
+
+<section id="apropos" class="card section">
+<button class="back" onclick="goHome()">← Retour</button>
+<h2>ℹ️ À propos de UniConnect</h2>
+<p>UniConnect est une plateforme destinée aux collèges, lycées, universités et grandes écoles.</p>
+<p>Notre objectif : faciliter la communication, organiser les activités scolaires et améliorer la gestion des établissements.</p>
+<p><b>UniConnect : un établissement mieux organisé.</b></p>
+</section>
+</main>
+
+<footer>
+UniConnect © 2026 – La plateforme de demain.
+</footer>
+
+<script>
+function openSection(id){
+document.getElementById('home').style.display='none';
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function goHome(){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById('home').style.display='block';
+}
+function addAnnonce(){
+let titre=document.getElementById('annonceTitre').value.trim();
+let texte=document.getElementById('annonceTexte').value.trim();
+if(!titre||!texte){alert('Remplissez les deux champs.');return;}
+let div=document.createElement('div');
+div.className='item';
+let h=document.createElement('b');
+h.textContent=titre;
+let p=document.createElement('p');
+p.textContent=texte;
+div.append(h,p);
+document.getElementById('annonceListe').prepend(div);
+document.getElementById('annonceTitre').value='';
+document.getElementById('annonceTexte').value='';
+}
+function addEvent(){
+let titre=document.getElementById('eventTitre').value.trim();
+let date=document.getElementById('eventDate').value;
+if(!titre||!date){alert('Remplissez le nom et la date.');return;}
+let div=document.createElement('div');
+div.className='item';
+div.textContent='📅 '+titre+' — '+date;
+document.getElementById('eventListe').append(div);
+document.getElementById('eventTitre').value='';
+document.getElementById('eventDate').value='';
+}
+function addPerson(nomId,roleId,listeId){
+let nom=document.getElementById(nomId).value.trim();
+let role=document.getElementById(roleId).value.trim();
+if(!nom||!role){alert('Remplissez les deux champs.');return;}
+let div=document.createElement('div');
+div.className='item';
+div.textContent='👤 '+nom+' — '+role;
+document.getElementById(listeId).append(div);
+document.getElementById(nomId).value='';
+document.getElementById(roleId).value='';
+}
+</script>
+</body>
+</html>
